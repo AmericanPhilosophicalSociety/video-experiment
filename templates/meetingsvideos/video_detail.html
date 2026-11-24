@@ -46,7 +46,25 @@
 <p>{{ video.display_notes }}</p>
 {% endif %}
 
-
+{% if video.subtitle_set.exists %}
+<button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#transcript" aria-controls="#transcript">
+  View transcript
+</button>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="transcript" aria-labelledby="transcriptLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="transcriptLabel">{{ video.title }}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aira-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <article>
+      {% for subtitle in video.subtitle_set.all %}
+        <p>{{ subtitle.start }} - {{ subtitle.end }}</p>
+        <p>{{ subtitle.text }}</p>
+      {% endfor %}
+    </article>
+  </div>
+</div>
+{% endif %}
 <table class="table table-striped table-hover table-bordered" id="metadata-table">
   <tr>
     <td>Meeting</td>
