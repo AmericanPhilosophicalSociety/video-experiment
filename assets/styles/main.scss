@@ -1,3 +1,5 @@
+$offcanvas-horizontal-width: 600px;
+
 @import "../../node_modules/bootstrap/scss/bootstrap";
 @import "../../node_modules/universalviewer/dist/esm/index";
 
@@ -439,6 +441,33 @@ main {
 video-skin {
     height: 30rem;
     width: 100%;
+}
+
+// subtitle panel
+
+.offcanvas {
+    width: 600px;
+}
+
+.play-timestamp {
+    color: $medium-gray;
+}
+
+#results {
+    list-style: none;
+    padding-left: 0;
+}
+
+#results li {
+    padding: 0.25rem;
+    border: 1px solid $dark-gray;
+}
+#results a {
+    color: $medium-gray; 
+}
+
+#results a:hover {
+    color: $aps-red;
 }
 
 // facets
