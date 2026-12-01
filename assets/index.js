@@ -211,3 +211,11 @@ export function searchTranscript() {
     typingTimer = setTimeout(pageSearch, typeInterval);
   });
 }
+
+export function clearOffcanvas() {
+  const transcriptPlane = bootstrap.Offcanvas.getInstance('#transcript');
+  transcriptPlane.addEventListener('hidden.bs.offcanvas', e => {
+    const results = document.querySelector('#results');
+    results.replaceChildren();
+  })
+}
