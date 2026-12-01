@@ -8,7 +8,6 @@
 
 {% block main %}
 <link href="https://vjs.zencdn.net/8.23.3/video-js.css" rel="stylesheet" />
-
 <div class="container" id="video-container">
   <div class="video-title">
     <h1>{{ video.title }}</h1>
@@ -19,7 +18,17 @@
     <!--Set width and height in CSS and use media query for small breakpoints-->
   <video-player poster="{% static 'images/aps-logo-mono.png' %}">
     <video-skin class="aspect-video">
-      <video id="meeting-video" preload="auto" src="{{ video.service_file }}"></video>
+      <video id="meeting-video" preload="auto" src="{{ video.service_file }}">
+      {% if video.vtt_file %}
+        <track kind="captions" src="{% get_media_prefix %}{{ video.vtt_file }}" srclang="en" label="English" default />
+      {% endif %}
+      </video>
+      {% if video.vtt_file %}
+        <media-captions-button class="media-captions-button">
+          <span class="active">Captions Off</span>
+          <span class="inactive">Captions On</span>
+        </media-captions-button>
+      {% endif %}
     </video-skin>
   </video-player>
   <ul class="list-group speaker-list">
@@ -37,7 +46,34 @@
 <p>{{ video.display_notes }}</p>
 {% endif %}
 
-
+{% if video.subtitle_set.exists %}
+<button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#transcript" aria-controls="#transcript">
+  View transcript
+</button>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="transcript" aria-labelledby="transcriptLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="transcriptLabel">{{ video.title }}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aira-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <article>
+      <div class="form-floating">
+        <input class="form-control" type="search" id="textsearch">
+        <label for="textsearch">Search the transcript</label>
+      </div>
+      <ul id="results"></ul>
+      {% for subtitle in video.subtitle_set.all %}
+        <div class="play-timestamp" data-start="{{ subtitle.start|get_seconds }}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-play-circle" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+            <path d="M6.271 5.055a.5.5 0 0 1 .52.038l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445"/>
+        </svg> {{ subtitle.start|format_timestamp }} - {{ subtitle.end|format_timestamp }}</div>
+        <p class="subtitle" id="subtitle-{{ forloop.counter }}">{{ subtitle.text }}</p>
+      {% endfor %}
+    </article>
+  </div>
+</div>
+{% endif %}
 <table class="table table-striped table-hover table-bordered" id="metadata-table">
   <tr>
     <td>Meeting</td>
@@ -129,5 +165,8 @@
 {% block extra_js %}
 <script>
   jsFunctions.makeActive("videoNav");
+  jsFunctions.activateTimestamps();
+  jsFunctions.searchTranscript();
+  jsFunctions.clearOffcanvas();
 </script>
 {% endblock %}

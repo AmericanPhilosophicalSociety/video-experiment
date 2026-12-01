@@ -44,3 +44,21 @@ def remove_qsetarg(context, name, value):
     query_dict = context["request"].GET.copy()
     query_dict.setlist(name, [v for v in query_dict.getlist(name) if v != value])
     return "?" + query_dict.urlencode()
+
+
+@register.filter
+def format_timestamp(td):
+    total_seconds = int(td.total_seconds())
+    hours = total_seconds // 3600
+    minutes = (total_seconds % 3600) // 60
+    seconds = (total_seconds % 3600) % 60
+
+    if hours:
+        return f'{hours}:{str(minutes).zfill(2)}:{str(seconds).zfill(2)}'
+    else:
+        return f'{minutes}:{str(seconds).zfill(2)}'
+
+
+@register.filter
+def get_seconds(td):
+    return int(td.total_seconds())

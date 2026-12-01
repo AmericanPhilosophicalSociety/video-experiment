@@ -1,4 +1,4 @@
-import 'bootstrap';
+import * as bootstrap from 'bootstrap';
 import htmx from 'htmx.org/dist/htmx.esm';
 import { init } from "universalviewer";
 import '@videojs/html/video/player';
@@ -159,4 +159,63 @@ export function applyTabNav(baseUrl) {
     selectedTab.classList.add("active");
     selectedTab.setAttribute('aria-selected', 'true');
     selectedTab.setAttribute('aria-current', 'page');
+}
+
+function seekTime(video, time) {
+  video.currentTime = time
+  video.play()
+}
+
+export function activateTimestamps() {
+  const timestamps = document.querySelectorAll('.play-timestamp')
+  timestamps.forEach((e) => {
+    const timeIndication = e.dataset.start;
+    e.addEventListener('click', () => {
+      const video = document.querySelector('#meeting-video');
+      const transcriptPlane = bootstrap.Offcanvas.getInstance('#transcript');
+      transcriptPlane.hide();
+      seekTime(video, timeIndication);
+    })
+  })
+}
+
+function pageSearch() {
+  // get subtitle text
+  const subtitles = document.querySelectorAll('.subtitle');
+  const searchQuery = document.querySelector('#textsearch').value;
+  const results = document.querySelector('#results')
+  results.replaceChildren();
+  for (let i = 0; i < subtitles.length; i++) {
+    if (subtitles[i].innerText.toLowerCase().includes(searchQuery.toLowerCase())) {
+      const resultsContainer = document.createElement("li")
+      const resultsLink = document.createElement("a")
+      resultsLink.href = `#${subtitles[i].id}`
+      resultsContainer.append(resultsLink);
+      const resultsText = document.createTextNode(subtitles[i].innerText)
+      resultsLink.append(resultsText)
+      resultsLink.addEventListener('click', () => {
+        results.replaceChildren();
+      })
+      results.appendChild(resultsContainer)
+    }
+  }
+}
+
+export function searchTranscript() {
+  let typingTimer;
+  let typeInterval = 500;
+  let searchInput = document.querySelector('#textsearch');
+
+  searchInput.addEventListener('keyup', () => {
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(pageSearch, typeInterval);
+  });
+}
+
+export function clearOffcanvas() {
+  const transcriptPlane = bootstrap.Offcanvas.getInstance('#transcript');
+  transcriptPlane.addEventListener('hidden.bs.offcanvas', e => {
+    const results = document.querySelector('#results');
+    results.replaceChildren();
+  })
 }
