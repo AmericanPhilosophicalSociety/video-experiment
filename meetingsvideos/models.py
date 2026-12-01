@@ -315,7 +315,7 @@ class Subtitle(models.Model):
     video = models.ForeignKey("Video", on_delete=models.CASCADE)
 
     def __str__(self):
-        return self.text[50:]
+        return self.text[:50]
 
     class Meta:
         ordering = ["start"]
