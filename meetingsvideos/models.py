@@ -1,6 +1,7 @@
 from django.db import models
 from django.db.models.functions import Substr
 from django.urls import reverse
+from pgvector.django import VectorField
 from autoslug import AutoSlugField
 from datetime import timedelta
 import webvtt
@@ -9,6 +10,7 @@ from loc_authorities.api import LocEntity, NameEntity, SubjectEntity
 import logging
 
 from .diglib import DiglibAPI
+from .embeddings import generate_embeddings
 
 logger = logging.getLogger(__name__)
 
@@ -321,6 +323,11 @@ class Subtitle(models.Model):
         ordering = ["start"]
 
 
+class Embedding(models.Model):
+    video = models.ForeignKey("Video", on_delete=models.CASCADE)
+    vector = VectorField(dimensions=384)
+
+
 class Video(ProgramInfo):
     lecture_additional_info = models.CharField(
         blank=True,
@@ -410,6 +417,21 @@ class Video(ProgramInfo):
                 video=self
             )
             sub.save()
+
+    def create_video_embeddings(self):
+        """Generate vector embeddings from the text in the VTT file"""
+        with self.vtt_file.open('r') as f:
+            vtt = webvtt.from_buffer(f)
+
+        text = [caption.text for caption in vtt]
+        text = ' '.join(text)
+        embeddings = generate_embeddings(text)
+        for e in embeddings:
+            vec = Embedding(
+                video=self,
+                vector=e
+            )
+            vec.save()
 
     class Meta:
         # ordering = ["title"]
