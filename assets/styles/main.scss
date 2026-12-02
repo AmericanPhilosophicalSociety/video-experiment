@@ -145,6 +145,11 @@ header .container-fluid {
     display: flex;
 }
 
+.form-check-input:checked {
+    background-color: $aps-black;
+    border-color: $aps-black;
+}
+
 .searchbar {
     width: 100%;
 }
@@ -157,6 +162,7 @@ header .container-fluid {
 .searchbar-input > input {
     border-radius: 4rem;
 }
+
 
 #search-button {
     fill: $aps-white;
