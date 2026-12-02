@@ -41,6 +41,7 @@ urlpatterns = [
     path("about/", views.AboutView.as_view(), name="about"),
     # path("search/", views.search, name="search"),
     path("search_results/", views.search_results, name="search_results"),
+    path("search_results/", views.semantic_search_results, name="semantic_search_results"),
     path(
         "search_results_advanced/",
         views.search_results_advanced,

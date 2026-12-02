@@ -1,12 +1,16 @@
 from django.db import models
 from django.db.models.functions import Substr
 from django.urls import reverse
+from pgvector.django import VectorField
 from autoslug import AutoSlugField
+from datetime import timedelta
+import webvtt
 
 from loc_authorities.api import LocEntity, NameEntity, SubjectEntity
 import logging
 
 from .diglib import DiglibAPI
+from .embeddings import generate_embeddings
 
 logger = logging.getLogger(__name__)
 
@@ -306,6 +310,24 @@ class Symposium(ProgramInfo):
         ordering = ["-date"]
 
 
+class Subtitle(models.Model):
+    start = models.DurationField()
+    end = models.DurationField()
+    text = models.TextField()
+    video = models.ForeignKey("Video", on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.text[:50]
+
+    class Meta:
+        ordering = ["start"]
+
+
+class Embedding(models.Model):
+    video = models.ForeignKey("Video", on_delete=models.CASCADE)
+    vector = VectorField(dimensions=384)
+
+
 class Video(ProgramInfo):
     lecture_additional_info = models.CharField(
         blank=True,
@@ -326,6 +348,7 @@ class Video(ProgramInfo):
     node = models.IntegerField(blank=True, null=True, unique=True)
     service_file = models.URLField(blank=True, null=True)
     youtube_url = models.URLField(blank=True, null=True)
+    vtt_file = models.FileField(blank=True, null=True, upload_to="transcripts/")
 
     ADMIN_CATEGORY_CHOICES = {
         "ARCHIVES": "APS Archives",
@@ -380,6 +403,35 @@ class Video(ProgramInfo):
 
     def get_diglib_url(self):
         return f"https://diglib.amphilsoc.org/node/{self.node}"
+
+    def create_subtitles(self):
+        """Automatically create items of class Subtitle from webvtt transcript"""
+        with self.vtt_file.open('r') as f:
+            vtt = webvtt.from_buffer(f)
+
+        for caption in vtt:
+            sub = Subtitle(
+                start=timedelta(milliseconds=caption.start_in_milliseconds),
+                end=timedelta(milliseconds=caption.end_in_milliseconds),
+                text=caption.text,
+                video=self
+            )
+            sub.save()
+
+    def create_video_embeddings(self):
+        """Generate vector embeddings from the text in the VTT file"""
+        with self.vtt_file.open('r') as f:
+            vtt = webvtt.from_buffer(f)
+
+        text = [caption.text for caption in vtt]
+        text = ' '.join(text)
+        embeddings = generate_embeddings(text)
+        for e in embeddings:
+            vec = Embedding(
+                video=self,
+                vector=e
+            )
+            vec.save()
 
     class Meta:
         # ordering = ["title"]

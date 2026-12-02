@@ -49,6 +49,10 @@
     </div>
     <div class="searchbar">
       <form id="navbarSearch" role="search" action="{% url 'search_results' %}" method="get" class="navbar-search collapse navbar-collapse container">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" id="switchCheck" name="semantic" {% if semantic %} checked {% endif %}>
+          <label class="form-check-label" for="switchCheck">Enable semantic search</label>
+        </div>
         <div class="input-group searchbar-input">
           <input type="text" class="form-control w-100 text-end" placeholder="Search..." aria-label="Search" aria-describedby="search-button" name="q">
           <button class="btn btn-outline-secondary" type="submit" id="search-button">

@@ -1,3 +1,5 @@
+$offcanvas-horizontal-width: 600px;
+
 @import "../../node_modules/bootstrap/scss/bootstrap";
 @import "../../node_modules/universalviewer/dist/esm/index";
 
@@ -143,6 +145,11 @@ header .container-fluid {
     display: flex;
 }
 
+.form-check-input:checked {
+    background-color: $aps-black;
+    border-color: $aps-black;
+}
+
 .searchbar {
     width: 100%;
 }
@@ -155,6 +162,7 @@ header .container-fluid {
 .searchbar-input > input {
     border-radius: 4rem;
 }
+
 
 #search-button {
     fill: $aps-white;
@@ -439,6 +447,34 @@ main {
 video-skin {
     height: 30rem;
     width: 100%;
+}
+
+// subtitle panel
+
+.offcanvas {
+    width: 600px;
+}
+
+.play-timestamp {
+    color: $medium-gray;
+    cursor: pointer;
+}
+
+#results {
+    list-style: none;
+    padding-left: 0;
+}
+
+#results li {
+    padding: 0.25rem;
+    border: 1px solid $dark-gray;
+}
+#results a {
+    color: $medium-gray; 
+}
+
+#results a:hover {
+    color: $aps-red;
 }
 
 // facets
