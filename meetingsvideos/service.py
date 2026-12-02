@@ -2,7 +2,9 @@ from django.db.models import Q
 
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.contrib.postgres.aggregates import ArrayAgg
-from .models import Video, Speaker, LCSH
+from pgvector.django import CosineDistance
+from .embeddings import encode_vector
+from .models import Video, Speaker, LCSH, Embedding
 
 
 # takes a query and list of fields to search and returns a list of Q objects,
@@ -176,3 +178,11 @@ def advanced_search(form):
         q_objects &= category_search
 
     return Video.objects.filter(q_objects).distinct()
+
+def semantic_search(query):
+    query = encode_vector(query)
+    # arbitrarily choosing to pull 50 in the hopes that will consistently filter down to ten videos
+    similar_chunks = Embedding.objects.order_by(CosineDistance('vector', query))[:50]
+    # not great because this is a second database hit and also loses any ranking
+    videos = Video.objects.distinct().filter(embedding__in=similar_chunks)
+    return videos
